@@ -40,6 +40,8 @@
 
 - name: Instalação de pacotes
   community.general.flatpak:
-    name: app.zen_browser.zen
+    name:
+      - app.zen_browser.zen
+      - net.nokyan.Resources
     remote: flathub
     state: present
