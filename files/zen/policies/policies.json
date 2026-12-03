@@ -2,6 +2,7 @@
   "policies": {
     "DisableAppUpdate": true,
     "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
     "ExtensionSettings": {
       "uBlock0@raymondhill.net": {
         "installation_mode": "force_installed",
