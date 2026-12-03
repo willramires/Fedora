@@ -1,8 +1,5 @@
 - hosts: localhost
   connection: local
   tasks:
-    - name: Pacotes
-      ansible.builtin.import_tasks: tasks/pacotes.yml
-
-    - name: NVIDIA
-      ansible.builtin.import_tasks: tasks/nvidia.yml
+    - ansible.builtin.import_tasks: tasks/pacotes.yml
+    - ansible.builtin.import_tasks: tasks/nvidia.yml
