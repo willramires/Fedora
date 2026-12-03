@@ -8,11 +8,3 @@
 - name: Instala o driver NVIDIA
   ansible.builtin.dnf:
     name: akmod-nvidia
-
-- name: Espera o módulo NVIDIA terminar de compilar
-  ansible.builtin.command: modinfo -F version nvidia
-  register: modulo
-  until: modulo.rc == 0
-  retries: 60
-  delay: 10
-  changed_when: false
