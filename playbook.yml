@@ -4,3 +4,4 @@
     - ansible.builtin.import_tasks: tasks/nvidia.yml
     - ansible.builtin.import_tasks: tasks/pacotes.yml
     - ansible.builtin.import_tasks: tasks/monitores.yml
+    - ansible.builtin.import_tasks: tasks/gnome.yml

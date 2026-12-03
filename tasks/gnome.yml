@@ -1,0 +1,10 @@
+- name: Configurações do GNOME
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/00-gnome
+    mode: "0644"
+    content: |
+      [org/gnome/desktop/peripherals/mouse]
+      accel-profile='flat'
+
+- name: Aplica as configurações do GNOME
+  ansible.builtin.command: dconf update
