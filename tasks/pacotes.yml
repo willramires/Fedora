@@ -24,3 +24,5 @@
     name:
       - app.zen_browser.zen
       - net.nokyan.Resources
+  environment:
+    FLATPAK_GL_DRIVERS: "nvidia-{{ lookup('pipe', 'rpm -q --qf %{VERSION} xorg-x11-drv-nvidia') | replace('.', '-') }}:default:host"
