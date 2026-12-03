@@ -1,30 +1,19 @@
-# Só roda se o computador tiver uma placa NVIDIA (fabricante PCI 0x10de).
-# Na VM de teste isso é pulado. Pressupõe Secure Boot desligado.
+# Pula tudo se não houver placa NVIDIA (ex.: a VM de teste)
 - name: Detecta placa NVIDIA
   ansible.builtin.shell: grep -qs 0x10de /sys/bus/pci/devices/*/vendor
-  register: nvidia_pci
+  register: nvidia
   changed_when: false
   failed_when: false
 
-- name: Driver NVIDIA
-  when: nvidia_pci.rc == 0
-  block:
-    - name: Ativa o RPM Fusion (free e nonfree)
-      ansible.builtin.dnf:
-        name:
-          - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
-          - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
-        state: present
-        disable_gpg_check: true # a chave do RPM Fusion vem dentro desses próprios pacotes
+- name: Ativa o RPM Fusion
+  ansible.builtin.dnf:
+    name:
+      - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
+      - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
+    disable_gpg_check: true
+  when: nvidia.rc == 0
 
-    - name: Instala o driver
-      ansible.builtin.dnf:
-        name:
-          - akmod-nvidia
-          - xorg-x11-drv-nvidia-cuda
-        state: present
-
-    - name: Compila o módulo para o kernel atual
-      ansible.builtin.command: akmods --kernels {{ ansible_facts['kernel'] }}
-      args:
-        creates: "/lib/modules/{{ ansible_facts['kernel'] }}/extra/nvidia"
+- name: Instala o driver NVIDIA
+  ansible.builtin.dnf:
+    name: akmod-nvidia
+  when: nvidia.rc == 0
