@@ -12,10 +12,6 @@
       [org/gnome/desktop/background]
       picture-uri='file:///usr/local/share/backgrounds/wallpaper.png'
       picture-uri-dark='file:///usr/local/share/backgrounds/wallpaper.png'
-      picture-options='zoom'
-
-      [org/gnome/desktop/screensaver]
-      picture-uri='file:///usr/local/share/backgrounds/wallpaper.png'
 
       [org/gnome/desktop/peripherals/mouse]
       accel-profile='flat'
