@@ -1,14 +1,5 @@
 - hosts: localhost
   connection: local
   tasks:
-    - name: Adiciona o Flathub
-      community.general.flatpak_remote:
-        name: flathub
-        flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
-        state: present
-
-    - name: Instala o Zen
-      community.general.flatpak:
-        name: app.zen_browser.zen
-        remote: flathub
-        state: present
+    - name: Flatpaks
+      ansible.builtin.import_tasks: tasks/flatpak.yml
