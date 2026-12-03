@@ -19,20 +19,18 @@
       - gnome-text-editor
       - gnome-calculator
       - papers
-      - evince
       - loupe
       - decibels
       - showtime
-      - totem
       - gnome-connections
       - gnome-font-viewer
       - baobab
       - gnome-disk-utility
       - gnome-logs
       - gnome-system-monitor
-      - gnome-abrt
       - malcontent-control
     state: absent
+    allowerasing: true
 
 - name: Adiciona o Flathub
   community.general.flatpak_remote:
