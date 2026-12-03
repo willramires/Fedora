@@ -1,4 +1,4 @@
 - name: Configuração do Zen
   ansible.builtin.copy:
-    src: zen/
+    src: files/zen/
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/
