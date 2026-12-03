@@ -2,3 +2,11 @@
   ansible.builtin.copy:
     src: files/zen/
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/
+
+- name: Perfil do Zen (atalhos Ctrl+1..9)
+  ansible.builtin.copy:
+    src: files/zen-perfil/
+    dest: /home/willramires/.var/app/app.zen_browser.zen/.zen/
+    owner: willramires
+    group: willramires
+    force: false

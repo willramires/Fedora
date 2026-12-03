@@ -1,0 +1,8 @@
+{
+  "chrome://browser/content/browser.xhtml": {
+    "navigator-toolbox": {
+      "style": "width: 500px; --zen-sidebar-width: 500px; --zen-toolbox-min-width: 152px; max-width: 500px; opacity: 1;",
+      "width": "500px"
+    }
+  }
+}
