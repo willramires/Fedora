@@ -1,4 +1,4 @@
-- name: Remove apps do GNOME (fica só Arquivos, Configurações e Terminal)
+- name: Remoção de apps
   ansible.builtin.dnf:
     name:
       - gnome-contacts
@@ -38,7 +38,7 @@
     flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
     state: present
 
-- name: Instala o Zen
+- name: Instalação de pacotes
   community.general.flatpak:
     name: app.zen_browser.zen
     remote: flathub
