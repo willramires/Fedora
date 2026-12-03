@@ -1,1 +1,1 @@
-pref("zen.view.compact.should-enable-at-startup", true);
+pref("zen.view.compact.enable-at-startup", true);

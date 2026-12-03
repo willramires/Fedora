@@ -13,6 +13,9 @@
       picture-uri='file:///usr/local/share/backgrounds/wallpaper.png'
       picture-uri-dark='file:///usr/local/share/backgrounds/wallpaper.png'
 
+      [org/gnome/shell]
+      favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop', 'net.nokyan.Resources.desktop']
+
       [org/gnome/desktop/peripherals/mouse]
       accel-profile='flat'
 
