@@ -1,21 +1,6 @@
-# Trava de segurança: se remover algum app abaixo arrastar junto um destes
-# pacotes (por dependência), o dnf recusa e a task falha, em vez de quebrar o desktop.
-- name: Protege o essencial do GNOME contra remoção
-  ansible.builtin.copy:
-    dest: /etc/dnf/protected.d/desktop.conf
-    content: |
-      gnome-shell
-      gnome-session
-      gdm
-      nautilus
-      gnome-control-center
-      ptyxis
-    mode: "0644"
-
 - name: Remove apps do GNOME (fica só Arquivos, Configurações e Terminal)
   ansible.builtin.dnf:
     name:
-      # Apps da grade
       - gnome-contacts
       - gnome-weather
       - gnome-clocks
@@ -28,13 +13,11 @@
       - gnome-tour
       - yelp
       - libreoffice-core
-      # Dock
       - firefox
       - gnome-calendar
       - gnome-software
       - gnome-text-editor
       - gnome-calculator
-      # Pastas Utilities e System
       - papers
       - evince
       - loupe
