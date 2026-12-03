@@ -6,5 +6,40 @@
       [org/gnome/desktop/peripherals/mouse]
       accel-profile='flat'
 
+      [org/gnome/desktop/interface]
+      color-scheme='prefer-dark'
+      accent-color='purple'
+      enable-hot-corners=false
+      clock-show-weekday=true
+      clock-show-date=true
+
+      [org/gnome/mutter]
+      dynamic-workspaces=false
+      edge-tiling=true
+
+      [org/gnome/desktop/wm/preferences]
+      num-workspaces=1
+
+      [org/gnome/desktop/wm/keybindings]
+      switch-windows=['<Alt>Tab']
+      switch-windows-backward=['<Shift><Alt>Tab']
+      switch-applications=['<Super>Tab']
+      switch-applications-backward=['<Shift><Super>Tab']
+
+      [org/gnome/desktop/session]
+      idle-delay=uint32 300
+
+      [org/gnome/settings-daemon/plugins/power]
+      power-saver-profile-on-low-battery=true
+      sleep-inactive-ac-type='nothing'
+      sleep-inactive-battery-type='nothing'
+
+      [org/gnome/settings-daemon/plugins/color]
+      night-light-enabled=true
+      night-light-schedule-automatic=false
+      night-light-schedule-from=18.0
+      night-light-schedule-to=5.0
+      night-light-temperature=uint32 1700
+
 - name: Aplica as configurações do GNOME
   ansible.builtin.command: dconf update
