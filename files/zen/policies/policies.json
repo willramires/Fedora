@@ -4,7 +4,7 @@
     "DontCheckDefaultBrowser": true,
     "NoDefaultBookmarks": true,
     "SearchEngines": {
-      "Remove": ["Bing", "DuckDuckGo"]
+      "Remove": ["Bing", "DuckDuckGo", "Perplexity", "Wikipedia (en)"]
     },
     "EnableTrackingProtection": {
       "Category": "strict",
