@@ -3,3 +3,6 @@
   tasks:
     - name: Pacotes
       ansible.builtin.import_tasks: tasks/pacotes.yml
+
+    - name: NVIDIA
+      ansible.builtin.import_tasks: tasks/nvidia.yml
