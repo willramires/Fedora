@@ -1,19 +1,10 @@
-# Pula tudo se não houver placa NVIDIA (ex.: a VM de teste)
-- name: Detecta placa NVIDIA
-  ansible.builtin.shell: grep -qs 0x10de /sys/bus/pci/devices/*/vendor
-  register: nvidia
-  changed_when: false
-  failed_when: false
-
 - name: Ativa o RPM Fusion
   ansible.builtin.dnf:
     name:
       - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
       - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
     disable_gpg_check: true
-  when: nvidia.rc == 0
 
 - name: Instala o driver NVIDIA
   ansible.builtin.dnf:
     name: akmod-nvidia
-  when: nvidia.rc == 0
