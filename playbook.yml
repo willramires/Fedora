@@ -1,5 +1,5 @@
 - hosts: localhost
   connection: local
   tasks:
-    - name: Flatpaks
-      ansible.builtin.import_tasks: tasks/flatpak.yml
+    - name: Pacotes
+      ansible.builtin.import_tasks: tasks/pacotes.yml
