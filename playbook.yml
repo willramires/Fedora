@@ -1,8 +1,8 @@
 - hosts: localhost
   connection: local
   tasks:
-    - ansible.builtin.import_tasks: tasks/nvidia.yml
-    - ansible.builtin.import_tasks: tasks/pacotes.yml
-    - ansible.builtin.import_tasks: tasks/monitores.yml
-    - ansible.builtin.import_tasks: tasks/gnome.yml
-    - ansible.builtin.import_tasks: tasks/zen.yml
+    - ansible.builtin.import_tasks: tasks/1-nvidia.yml
+    - ansible.builtin.import_tasks: tasks/2-pacotes.yml
+    - ansible.builtin.import_tasks: tasks/3-monitores.yml
+    - ansible.builtin.import_tasks: tasks/4-gnome.yml
+    - ansible.builtin.import_tasks: tasks/5-zen.yml
