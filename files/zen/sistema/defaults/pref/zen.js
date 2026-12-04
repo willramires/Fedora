@@ -14,3 +14,4 @@ pref("signon.rememberSignons", false);
 pref("extensions.formautofill.creditCards.enabled", false);
 pref("extensions.formautofill.addresses.enabled", false);
 pref("browser.profiles.enabled", true);
+pref("media.webspeech.synth.dont_notify_on_error", true);
