@@ -1,0 +1,18 @@
+- name: Instala ddcutil e cron
+  ansible.builtin.dnf:
+    name: [ddcutil, cronie]
+
+- name: Liga o cron
+  ansible.builtin.service:
+    name: crond
+    enabled: true
+    state: started
+
+- name: Brilho do monitor (0 às 17:30, 50 às 05:00 e o certo ao ligar o PC)
+  ansible.builtin.copy:
+    dest: /etc/cron.d/brilho
+    mode: "0644"
+    content: |
+      30 17 * * * root ddcutil setvcp 10 0
+      0 5 * * * root ddcutil setvcp 10 50
+      @reboot root sleep 60; h=$(date +\%H\%M); [ $h -ge 1730 -o $h -lt 0500 ] && ddcutil setvcp 10 0 || ddcutil setvcp 10 50

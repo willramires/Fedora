@@ -6,3 +6,4 @@
     - ansible.builtin.import_tasks: tasks/3-monitores.yml
     - ansible.builtin.import_tasks: tasks/4-gnome.yml
     - ansible.builtin.import_tasks: tasks/5-zen.yml
+    - ansible.builtin.import_tasks: tasks/6-brilho.yml
