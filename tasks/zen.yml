@@ -3,10 +3,19 @@
     src: files/zen/sistema/
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/
 
-- name: Perfil do Zen (atalhos e barra lateral)
+- name: Perfis do Zen (Will e Tom, escolhe ao abrir)
   ansible.builtin.copy:
-    src: files/zen/perfil/
+    src: files/zen/perfis/
     dest: /home/willramires/.var/app/app.zen_browser.zen/.zen/
     owner: willramires
     group: willramires
     force: false
+
+- name: Configuração de cada perfil (atalhos e barra lateral)
+  ansible.builtin.copy:
+    src: files/zen/perfil/
+    dest: /home/willramires/.var/app/app.zen_browser.zen/.zen/{{ item }}/
+    owner: willramires
+    group: willramires
+    force: false
+  loop: [will, tom]
