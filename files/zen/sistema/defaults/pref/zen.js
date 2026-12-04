@@ -13,3 +13,4 @@ pref("general.autoScroll", true);
 pref("signon.rememberSignons", false);
 pref("extensions.formautofill.creditCards.enabled", false);
 pref("extensions.formautofill.addresses.enabled", false);
+pref("browser.profiles.enabled", true);
