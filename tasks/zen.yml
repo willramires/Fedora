@@ -1,11 +1,11 @@
-- name: Configuração do Zen
+- name: Configuração do Zen (preferências e políticas)
   ansible.builtin.copy:
-    src: files/zen/
+    src: files/zen/sistema/
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/
 
-- name: Perfil do Zen (atalhos Ctrl+1..9)
+- name: Perfil do Zen (atalhos e barra lateral)
   ansible.builtin.copy:
-    src: files/zen-perfil/
+    src: files/zen/perfil/
     dest: /home/willramires/.var/app/app.zen_browser.zen/.zen/
     owner: willramires
     group: willramires
