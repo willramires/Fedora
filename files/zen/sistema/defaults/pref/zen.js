@@ -15,3 +15,4 @@ pref("extensions.formautofill.creditCards.enabled", false);
 pref("extensions.formautofill.addresses.enabled", false);
 pref("browser.profiles.enabled", true);
 pref("media.webspeech.synth.dont_notify_on_error", true);
+pref("browser.uiCustomization.state", "{\"placements\":{\"zen-sidebar-top-buttons\":[\"history-panelmenu\",\"downloads-button\",\"ublock0_raymondhill_net-browser-action\"],\"zen-sidebar-foot-buttons\":[\"zen-workspaces-button\"]},\"currentVersion\":28}");
