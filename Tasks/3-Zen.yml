@@ -1,0 +1,206 @@
+- name: Zen Browser
+  vars:
+    zen_user: willramires
+    zen_sysconf: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable
+    zen_root: /home/willramires/.var/app/app.zen_browser.zen/.zen
+    zen_store: "20536761"
+    zen_install: "2953CB39A2589173"
+    zen_profiles:
+      - { dir: will, name: Will, avatar: heart, color: "#3c0c6c", link: "#b87ef1" }
+      - { dir: tom, name: Tom, avatar: star, color: "#0b259a", link: "#7a90f6" }
+    zen_prefs:
+      browser.profiles.enabled: true
+      browser.profiles.created: true
+      toolkit.profiles.storeID: "{{ zen_store }}"
+      zen.welcome-screen.seen: true
+      startup.homepage_welcome_url.additional: ""
+      zen.updates.show-update-notification: false
+      identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed: true
+      browser.promo.syncPromo.history.signin.dismissed: true
+      browser.promo.syncPromo.bookmarks.signin.dismissed: true
+      media.webspeech.synth.dont_notify_on_error: true
+      toolkit.legacyUserProfileCustomizations.stylesheets: true
+      extensions.autoDisableScopes: 14
+      zen.view.compact.enable-at-startup: true
+      zen.library.enabled: false
+      zen.view.show-newtab-button-top: false
+      zen.tabs.show-newtab-vertical: false
+      zen.theme.gradient.show-custom-colors: true
+      browser.uiCustomization.state:
+        currentVersion: 28
+        placements:
+          zen-sidebar-top-buttons:
+            - history-panelmenu
+            - downloads-button
+            - 78272b6fa58f4a1abaac99321d503a20_proton_me-browser-action
+            - ublock0_raymondhill_net-browser-action
+            - _74145f27-f039-47ce-a470-a662b129930a_-browser-action
+            - harper_writewithharper_com-browser-action
+            - zen-sidebar-top-buttons-separator
+          zen-sidebar-foot-buttons: [zen-workspaces-button]
+      browser.ctrlTab.sortByRecentlyUsed: true
+      general.autoScroll: true
+      layout.frame_rate: 200
+      browser.translations.neverTranslateLanguages: pt
+      spellchecker.dictionary: en-US,pt-BR
+    amo: https://addons.mozilla.org/firefox/downloads/latest
+    zen_extensions:
+      78272b6fa58f4a1abaac99321d503a20@proton.me: proton-pass
+      harper@writewithharper.com: private-grammar-checker-harper
+    zen_policies:
+      DisableAppUpdate: true
+      DontCheckDefaultBrowser: true
+      OverrideFirstRunPage: ""
+      OverridePostUpdatePage: ""
+      NoDefaultBookmarks: true
+      PasswordManagerEnabled: false
+      AutofillAddressEnabled: false
+      AutofillCreditCardEnabled: false
+      SearchEngines: { Remove: [Bing, DuckDuckGo, Perplexity, Wikipedia (en)] }
+      EnableTrackingProtection: { Category: strict, BaselineExceptions: false, Locked: true }
+      ExtensionSettings:
+        uBlock0@raymondhill.net: { installation_mode: force_installed, private_browsing: true, install_url: "{{ amo }}/ublock-origin/latest.xpi" }
+        "{74145f27-f039-47ce-a470-a662b129930a}": { installation_mode: force_installed, private_browsing: true, install_url: "{{ amo }}/clearurls/latest.xpi" }
+        pt-BR@dictionaries.addons.mozilla.org: { installation_mode: force_installed, install_url: "{{ amo }}/corretor/latest.xpi" }
+      3rdparty: { Extensions: { uBlock0@raymondhill.net: { toOverwrite: { filterLists: [
+        user-filters, ublock-filters, ublock-badware, ublock-privacy, ublock-quick-fixes, ublock-unbreak,
+        ublock-experimental, easylist, adguard-generic, adguard-mobile, easyprivacy, adguard-spyware-url,
+        block-lan, urlhaus-1, curben-phishing, plowe-0, dpollock-0, fanboy-cookiemonster,
+        ublock-cookies-easylist, adguard-cookies, ublock-cookies-adguard, fanboy-social, adguard-social,
+        fanboy-thirdparty_social, fanboy-ai-suggestions, easylist-chat, easylist-newsletters,
+        easylist-notifications, easylist-annoyances, adguard-mobile-app-banners, adguard-other-annoyances,
+        adguard-popup-overlays, adguard-widgets, ublock-annoyances, spa-1 ] } } } }
+    zen_files:
+      user.js: |
+        {% for k in ['zen.theme.accent-color', 'ui.accentcolor', 'ui.highlight', 'ui.selecteditem', 'ui.-moz_menuhover'] %}
+        user_pref("{{ k }}", "{{ p.color }}");
+        {% endfor %}
+        {% for k in ['ui.accentcolortext', 'ui.highlighttext', 'ui.selecteditemtext', 'ui.-moz_menuhovertext'] %}
+        user_pref("{{ k }}", "#ffffff");
+        {% endfor %}
+      chrome/userContent.css: |
+        :any-link { color: {{ p.link }} !important; }
+        ::selection { background-color: {{ p.color }} !important; color: #ffffff !important; }
+      chrome/userChrome.css: |
+        #zen-update-animation, #zen-update-animation-border { display: none !important; }
+        :root { --toolbar-background-color: AccentColor !important; }
+        :root > * { --toolbar-background-color: light-dark(rgb(255 255 255 / 60%), rgb(255 255 255 / 15%)); }
+        .urlbarView-row[selected] { background-color: AccentColor !important; color: AccentColorText !important; }
+      xulstore.json: '{"chrome://browser/content/browser.xhtml": {"main-window": {"sizemode": "maximized"}, "navigator-toolbox": {"width": "500px"}}}'
+      customKeys.json: |
+        {
+        {% for i in range(1, 10) %}
+          "key_select{{ 'LastTab' if i == 9 else 'Tab%d' % i }}": {"modifiers": "accel", "key": "{{ i }}"}{{ '' if loop.last else ',' }}
+        {% endfor %}
+        }
+      browser-extension-data/harper@writewithharper.com/storage.js: '{"defaultEnable": true, "isolateEnglish": true}'
+      extension-preferences.json: |
+        {"78272b6fa58f4a1abaac99321d503a20@proton.me": {"permissions": ["internal:privateBrowsingAllowed"], "origins": ["https://*/*", "http://*/*"]},
+         "harper@writewithharper.com": {"permissions": ["internal:privateBrowsingAllowed"], "origins": ["<all_urls>"]}}
+  block:
+    - name: Pastas do systemconfig
+      ansible.builtin.file:
+        path: "{{ zen_sysconf }}/{{ item }}"
+        state: directory
+      loop: [defaults/pref, policies]
+
+    - name: Prefs globais
+      ansible.builtin.copy:
+        dest: "{{ zen_sysconf }}/defaults/pref/zen.js"
+        mode: "0644"
+        content: |
+          {% for k, v in zen_prefs.items() %}
+          pref({{ k | to_json }}, {{ (v | to_json if v is mapping else v) | to_json }});
+          {% endfor %}
+          pref("browser.newtabpage.activity-stream.default.sites", "", locked);
+
+    - name: Policies globais
+      ansible.builtin.copy:
+        dest: "{{ zen_sysconf }}/policies/policies.json"
+        mode: "0644"
+        content: "{{ {'policies': zen_policies} | to_json }}"
+
+    - name: Pastas dos perfis
+      ansible.builtin.file:
+        path: "{{ zen_root }}/{{ item.0.dir }}/{{ item.1 }}"
+        state: directory
+        owner: "{{ zen_user }}"
+        group: "{{ zen_user }}"
+      loop: "{{ zen_profiles | product(zen_files | map('dirname') | union(['extensions'])) | list }}"
+
+    - name: Lista de perfis
+      ansible.builtin.copy:
+        dest: "{{ zen_root }}/profiles.ini"
+        mode: "0644"
+        content: |
+          [General]
+          StartWithLastProfile=1
+          Version=2
+
+          [Profile0]
+          Name={{ zen_profiles[0].name }}
+          IsRelative=1
+          Path={{ zen_profiles[0].dir }}
+          Default=1
+          StoreID={{ zen_store }}
+          ShowSelector=1
+
+          [Install{{ zen_install }}]
+          Default={{ zen_profiles[0].dir }}
+          Locked=1
+
+    - name: Arquivos dos perfis
+      ansible.builtin.copy:
+        dest: "{{ zen_root }}/{{ p.dir }}/{{ f.1 }}"
+        content: "{{ zen_files[f.1] }}"
+        mode: "0644"
+      loop: "{{ zen_profiles | product(zen_files | list) | list }}"
+      loop_control: { loop_var: f }
+      vars: { p: "{{ f.0 }}" }
+
+    - name: Extensões do perfil
+      ansible.builtin.get_url:
+        url: "{{ amo }}/{{ e.1.value }}/latest.xpi"
+        dest: "{{ zen_root }}/{{ e.0.dir }}/extensions/{{ e.1.key }}.xpi"
+        mode: "0644"
+      loop: "{{ zen_profiles | product(zen_extensions | dict2items) | list }}"
+      loop_control: { loop_var: e }
+
+    - name: Seletor de perfis, workspace inicial e registro das extensões
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import json, os, sqlite3, struct, sys, uuid, zipfile
+            root, store, profiles, exts = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]), json.loads(sys.argv[4])
+            os.mkdir(f'{root}/Profile Groups')
+            with sqlite3.connect(f'{root}/Profile Groups/{store}.sqlite') as c:
+                c.execute('CREATE TABLE "Profiles" (id INTEGER NOT NULL, path TEXT NOT NULL UNIQUE, name TEXT NOT NULL,'
+                          ' avatar TEXT NOT NULL, themeId TEXT NOT NULL, themeFg TEXT NOT NULL, themeBg TEXT NOT NULL, PRIMARY KEY(id))')
+                c.executemany('INSERT INTO Profiles (path, name, avatar, themeId, themeFg, themeBg) VALUES (?, ?, ?, ?, ?, ?)',
+                              [(p['dir'], p['name'], p['avatar'], 'default-theme@mozilla.org', 'rgba(255, 255, 255, 0.8)',
+                                'rgba(%d, %d, %d, 1)' % tuple(bytes.fromhex(p['color'][1:]))) for p in profiles])
+            for p in profiles:
+                theme = {'type': 'gradient', 'opacity': 0.8, 'gradientColors': [{'c': p['color'], 'isCustom': True, 'isPrimary': True}]}
+                data = json.dumps({'spaces': [{'uuid': '{' + str(uuid.uuid4()) + '}', 'name': 'Space', 'containerTabId': 0, 'theme': theme}]}).encode()
+                n = len(data) - 15
+                with open(f"{root}/{p['dir']}/zen-sessions.jsonlz4", 'wb') as f:
+                    f.write(b'mozLz40\0' + struct.pack('<I', len(data)) + b'\xf0' + b'\xff' * (n // 255) + bytes([n % 255]) + data)
+                addons = [{'id': i, 'type': 'extension', 'location': 'app-profile', 'visible': True, 'defaultLocale': {},
+                           'version': json.loads(zipfile.ZipFile(f"{root}/{p['dir']}/extensions/{i}.xpi").read('manifest.json'))['version']}
+                          for i in exts]
+                with open(f"{root}/{p['dir']}/extensions.json", 'w') as f:
+                    json.dump({'schemaVersion': 37, 'addons': addons}, f)
+          - "{{ zen_root }}"
+          - "{{ zen_store }}"
+          - "{{ zen_profiles | to_json }}"
+          - "{{ zen_extensions | list | to_json }}"
+        creates: "{{ zen_root }}/Profile Groups"
+
+    - name: Dono dos arquivos dos perfis
+      ansible.builtin.file:
+        path: "{{ zen_root }}"
+        recurse: true
+        owner: "{{ zen_user }}"
+        group: "{{ zen_user }}"

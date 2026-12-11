@@ -1,0 +1,6 @@
+- hosts: localhost
+  tasks:
+    - ansible.builtin.import_tasks: Tasks/0-Pacotes.yml
+    - ansible.builtin.import_tasks: Tasks/1-Hardware.yml
+    - ansible.builtin.import_tasks: Tasks/2-Gnome.yml
+    - ansible.builtin.import_tasks: Tasks/3-Zen.yml

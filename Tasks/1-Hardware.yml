@@ -1,0 +1,41 @@
+- ansible.builtin.copy:
+    dest: /etc/xdg/monitors.xml
+    content: |
+      <monitors version="2">
+        <configuration>
+          <logicalmonitor>
+            <primary>yes</primary>
+            <monitor>
+              <monitorspec>
+                <connector>HDMI-1</connector>
+                <vendor>AOC</vendor>
+                <product>27G2G4</product>
+                <serial>0x00000219</serial>
+              </monitorspec>
+              <mode>
+                <width>1920</width>
+                <height>1080</height>
+                <rate>144.001</rate>
+              </mode>
+            </monitor>
+          </logicalmonitor>
+          <disabled>
+            <monitorspec>
+              <connector>eDP-1</connector>
+              <vendor>CSW</vendor>
+              <product>MNG007QX2-1</product>
+              <serial>0x00000000</serial>
+            </monitorspec>
+          </disabled>
+        </configuration>
+      </monitors>
+
+- ansible.builtin.copy:
+    dest: /etc/cron.d/brilho
+    content: |
+      30 17 * * * root ddcutil setvcp 10 0
+      0 5 * * * root ddcutil setvcp 10 50
+      @reboot root sleep 60; h=$(date +\%H\%M); [ $h -ge 1730 -o $h -lt 0500 ] && ddcutil setvcp 10 0 || ddcutil setvcp 10 50
+
+- ansible.builtin.command: nmcli radio wifi off
+- ansible.builtin.command: rfkill block bluetooth
