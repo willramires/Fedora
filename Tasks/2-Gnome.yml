@@ -14,16 +14,14 @@
   register: gnome_shell
   changed_when: false
 
-# Pega no extensions.gnome.org a versão mais nova compatível com o GNOME instalado.
-# Instaladas na pasta do usuário, o próprio GNOME Shell as atualiza depois.
 - ansible.builtin.uri:
     url: "https://extensions.gnome.org/extension-info/?pk={{ item }}&shell_version={{ gnome_shell.stdout.split()[-1].split('.')[0] }}"
     status_code: [200, 404]
   loop:
-    - 7426   # Sound Percentage
-    - 10070  # User Accent Colors
-    - 3843   # Just Perfection
-    - 3193   # Blur my Shell
+    - 7426
+    - 10070
+    - 3843
+    - 3193
   register: ego
 
 - ansible.builtin.set_fact:
@@ -56,8 +54,6 @@
     group: willramires
   loop: "{{ ego_ok }}"
 
-# Gradia Capture não está no extensions.gnome.org: compila do main do GitHub.
-# Essa não se atualiza sozinha, só numa instalação nova.
 - ansible.builtin.git:
     repo: https://github.com/AlexanderVanhee/gradia-capture.git
     dest: /tmp/gradia-capture
