@@ -1,0 +1,74 @@
+name: Build ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:latest
+      options: --privileged
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARCH: x86_64
+      ISO_NAME: Fedora-willramires-x86_64.iso
+    steps:
+      - name: Install tools
+        run: dnf -y install lorax pykickstart python3 curl git gh
+
+      - uses: actions/checkout@v4
+
+      - name: Validate kickstart
+        run: ksvalidator Files/ks.cfg
+
+      - name: Find latest Fedora Everything
+        id: fedora
+        run: |
+          curl -fsSL https://fedoraproject.org/releases.json -o releases.json
+          export KS_HASH=$(sha256sum Files/ks.cfg | cut -c1-12)
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          arch = os.environ["ARCH"]
+          isos = [r for r in json.load(open("releases.json"))
+                  if r.get("variant") == "Everything"
+                  and r.get("arch") == arch
+                  and r.get("link", "").endswith(".iso")
+                  and str(r.get("version", "")).isdigit()]
+          r = max(isos, key=lambda r: int(r["version"]))
+          print(f"version={r['version']}")
+          print(f"url={r['link']}")
+          print(f"sha256={r['sha256']}")
+          print(f"tag=iso-f{r['version']}-{os.environ['KS_HASH']}")
+          PY
+
+      - name: Download ISO
+        run: |
+          curl -fL --retry 3 -o original.iso "${{ steps.fedora.outputs.url }}"
+          echo "${{ steps.fedora.outputs.sha256 }}  original.iso" | sha256sum -c
+
+      - name: Build ISO
+        run: |
+          mkksiso --ks Files/ks.cfg original.iso "$ISO_NAME"
+          sha256sum "$ISO_NAME" > "$ISO_NAME.sha256"
+
+      - name: Publish release
+        run: |
+          TAG="${{ steps.fedora.outputs.tag }}"
+          gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --cleanup-tag -y 2>/dev/null || true
+          gh release create "$TAG" "$ISO_NAME" "$ISO_NAME.sha256" \
+            -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Fedora ${{ steps.fedora.outputs.version }} + ks.cfg" \
+            --notes "Fedora ${{ steps.fedora.outputs.version }} Everything com ks.cfg ($GITHUB_SHA)." \
+            --latest
+          gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName' \
+            | grep '^iso-' | grep -vx "$TAG" \
+            | xargs -r -n1 gh release delete -R "$GITHUB_REPOSITORY" --cleanup-tag -y
