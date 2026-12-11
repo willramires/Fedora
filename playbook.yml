@@ -4,4 +4,3 @@
     - ansible.builtin.import_tasks: Tasks/1-Hardware.yml
     - ansible.builtin.import_tasks: Tasks/2-Gnome.yml
     - ansible.builtin.import_tasks: Tasks/3-Zen.yml
-    - ansible.builtin.import_tasks: Tasks/4-Extensoes.yml
