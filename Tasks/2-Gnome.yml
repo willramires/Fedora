@@ -1,4 +1,9 @@
 - ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf.d/90-local.conf
+    content: |
+      enforcing = 0
+
+- ansible.builtin.copy:
     src: Files/wallpaper.png
     dest: /usr/local/share/backgrounds/
 
