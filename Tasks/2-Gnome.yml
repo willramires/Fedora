@@ -25,6 +25,17 @@
       [org/gtk/gtk4/settings/file-chooser]
       show-hidden=true
 
+      [org/gnome/nautilus/preferences]
+      date-time-format='detailed'
+      default-sort-order='type'
+
+      [org/gnome/nautilus/icon-view]
+      captions=['date_modified', 'size', 'none']
+
+      [org/gnome/nautilus/window-state]
+      initial-size=(1259, 778)
+      maximized=false
+
       [org/gnome/mutter]
       dynamic-workspaces=false
 
