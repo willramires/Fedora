@@ -32,6 +32,7 @@
 
       [org/gnome/nautilus/preferences]
       date-time-format='detailed'
+      show-hidden-files=true
       default-sort-order='type'
 
       [org/gnome/nautilus/icon-view]
