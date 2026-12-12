@@ -2,7 +2,7 @@
   vars:
     zen_user: willramires
     zen_sysconf: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable
-    zen_root: /home/willramires/.var/app/app.zen_browser.zen/.zen
+    zen_root: "/home/{{ zen_user }}/.var/app/app.zen_browser.zen/.zen"
     zen_store: "20536761"
     zen_install: "2953CB39A2589173"
     zen_profiles:
@@ -98,109 +98,88 @@
         {"78272b6fa58f4a1abaac99321d503a20@proton.me": {"permissions": ["internal:privateBrowsingAllowed"], "origins": ["https://*/*", "http://*/*"]},
          "harper@writewithharper.com": {"permissions": ["internal:privateBrowsingAllowed"], "origins": ["<all_urls>"]}}
   block:
-    - name: Pastas do systemconfig
-      ansible.builtin.file:
-        path: "{{ zen_sysconf }}/{{ item }}"
-        state: directory
-      loop: [defaults/pref, policies]
+    - name: Diretórios de configuração
+      ansible.builtin.file: { path: "{{ item }}", state: directory }
+      loop:
+        - "{{ zen_sysconf }}/defaults/pref"
+        - "{{ zen_sysconf }}/policies"
+        - "{{ zen_root }}/Profile Groups"
+        - "{{ zen_root }}/{{ zen_profiles[0].dir }}/extensions"
 
-    - name: Prefs globais
+    - name: Preferências e políticas globais
       ansible.builtin.copy:
-        dest: "{{ zen_sysconf }}/defaults/pref/zen.js"
+        dest: "{{ item.dest }}"
+        content: "{{ item.content }}"
         mode: "0644"
-        content: |
-          {% for k, v in zen_prefs.items() %}
-          pref({{ k | to_json }}, {{ (v | to_json if v is mapping else v) | to_json }});
-          {% endfor %}
-          pref("browser.newtabpage.activity-stream.default.sites", "", locked);
+      loop:
+        - dest: "{{ zen_sysconf }}/defaults/pref/zen.js"
+          content: |
+            {% for k, v in zen_prefs.items() %}
+            pref({{ k | to_json }}, {{ (v | to_json if v is mapping else v) | to_json }});
+            {% endfor %}
+            pref("browser.newtabpage.activity-stream.default.sites", "", locked);
+        - dest: "{{ zen_sysconf }}/policies/policies.json"
+          content: "{{ {'policies': zen_policies} | to_json }}"
 
-    - name: Policies globais
-      ansible.builtin.copy:
-        dest: "{{ zen_sysconf }}/policies/policies.json"
+    - name: Proton Pass e Harper
+      ansible.builtin.get_url:
+        url: "{{ amo }}/{{ item.value }}/latest.xpi"
+        dest: "{{ zen_root }}/{{ zen_profiles[0].dir }}/extensions/{{ item.key }}.xpi"
         mode: "0644"
-        content: "{{ {'policies': zen_policies} | to_json }}"
+      loop: "{{ zen_extensions | dict2items }}"
 
-    - name: Pastas dos perfis
-      ansible.builtin.file:
-        path: "{{ zen_root }}/{{ item.0.dir }}/{{ item.1 }}"
-        state: directory
-        owner: "{{ zen_user }}"
-        group: "{{ zen_user }}"
-      loop: "{{ zen_profiles | product(zen_files | map('dirname') | union(['extensions'])) | list }}"
+    - name: Perfis, extensões e espaços iniciais
+      ansible.builtin.command:
+        cmd: python3 -
+        chdir: "{{ zen_root }}"
+        stdin: |
+          import configparser, json, shutil, sqlite3, uuid
+          from pathlib import Path
 
-    - name: Lista de perfis
-      ansible.builtin.copy:
-        dest: "{{ zen_root }}/profiles.ini"
-        mode: "0644"
-        content: |
-          [General]
-          StartWithLastProfile=1
-          Version=2
+          profiles = {{ zen_profiles | to_json }}
+          first = profiles[0]
+          ini = configparser.ConfigParser()
+          ini.optionxform = str
+          ini["General"] = dict(StartWithLastProfile=1, Version=2)
+          ini["Profile0"] = dict(Name=first["name"], IsRelative=1, Path=first["dir"], Default=1,
+                                 StoreID="{{ zen_store }}", ShowSelector=1)
+          ini["Install{{ zen_install }}"] = dict(Default=first["dir"], Locked=1)
+          with open("profiles.ini", "w") as f:
+              ini.write(f, space_around_delimiters=False)
 
-          [Profile0]
-          Name={{ zen_profiles[0].name }}
-          IsRelative=1
-          Path={{ zen_profiles[0].dir }}
-          Default=1
-          StoreID={{ zen_store }}
-          ShowSelector=1
+          addons = [dict(id=i, location="app-profile", visible=True, defaultLocale={})
+                    for i in {{ zen_extensions | list | to_json }}]
+          registry = json.dumps({"schemaVersion": 37, "addons": addons})
 
-          [Install{{ zen_install }}]
-          Default={{ zen_profiles[0].dir }}
-          Locked=1
+          with sqlite3.connect("Profile Groups/{{ zen_store }}.sqlite") as db:
+              db.execute("""CREATE TABLE Profiles (id INTEGER PRIMARY KEY NOT NULL, path TEXT NOT NULL UNIQUE,
+                  name TEXT NOT NULL, avatar TEXT NOT NULL, themeId TEXT NOT NULL, themeFg TEXT NOT NULL, themeBg TEXT NOT NULL)""")
+              for p in profiles:
+                  folder = Path(p["dir"])
+                  for subdir in {{ zen_files | map('dirname') | unique | list | to_json }}:
+                      (folder / subdir).mkdir(parents=True, exist_ok=True)
+                  rgb = tuple(bytes.fromhex(p["color"][1:]))
+                  db.execute("INSERT INTO Profiles VALUES (NULL, ?, ?, ?, ?, ?, ?)",
+                             (p["dir"], p["name"], p["avatar"], "default-theme@mozilla.org",
+                              "rgba(255, 255, 255, 0.8)", "rgba(%d, %d, %d, 1)" % rgb))
+                  if p != first:
+                      shutil.copytree(Path(first["dir"]) / "extensions", folder / "extensions")
+                  (folder / "extensions.json").write_text(registry)
+                  color = dict(c=p["color"], isCustom=True, isPrimary=True)
+                  theme = dict(type="gradient", opacity=0.8, gradientColors=[color])
+                  space = dict(uuid="{" + str(uuid.uuid4()) + "}", name="Space", containerTabId=0, theme=theme)
+                  data = json.dumps({"spaces": [space]}).encode()
+                  blocks, tail = divmod(len(data) - 15, 255)
+                  literal = b"\xf0" + b"\xff" * blocks + bytes([tail]) + data
+                  (folder / "zen-sessions.jsonlz4").write_bytes(b"mozLz40\0" + len(data).to_bytes(4, "little") + literal)
 
     - name: Arquivos dos perfis
       ansible.builtin.copy:
-        dest: "{{ zen_root }}/{{ p.dir }}/{{ f.1 }}"
-        content: "{{ zen_files[f.1] }}"
+        dest: "{{ zen_root }}/{{ p.dir }}/{{ item.1 }}"
+        content: "{{ zen_files[item.1] }}"
         mode: "0644"
+      vars: { p: "{{ item.0 }}" }
       loop: "{{ zen_profiles | product(zen_files | list) | list }}"
-      loop_control: { loop_var: f }
-      vars: { p: "{{ f.0 }}" }
 
-    - name: Extensões do perfil
-      ansible.builtin.get_url:
-        url: "{{ amo }}/{{ e.1.value }}/latest.xpi"
-        dest: "{{ zen_root }}/{{ e.0.dir }}/extensions/{{ e.1.key }}.xpi"
-        mode: "0644"
-      loop: "{{ zen_profiles | product(zen_extensions | dict2items) | list }}"
-      loop_control: { loop_var: e }
-
-    - name: Seletor de perfis, workspace inicial e registro das extensões
-      ansible.builtin.command:
-        argv:
-          - python3
-          - -c
-          - |
-            import json, os, sqlite3, struct, sys, uuid, zipfile
-            root, store, profiles, exts = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]), json.loads(sys.argv[4])
-            os.mkdir(f'{root}/Profile Groups')
-            with sqlite3.connect(f'{root}/Profile Groups/{store}.sqlite') as c:
-                c.execute('CREATE TABLE "Profiles" (id INTEGER NOT NULL, path TEXT NOT NULL UNIQUE, name TEXT NOT NULL,'
-                          ' avatar TEXT NOT NULL, themeId TEXT NOT NULL, themeFg TEXT NOT NULL, themeBg TEXT NOT NULL, PRIMARY KEY(id))')
-                c.executemany('INSERT INTO Profiles (path, name, avatar, themeId, themeFg, themeBg) VALUES (?, ?, ?, ?, ?, ?)',
-                              [(p['dir'], p['name'], p['avatar'], 'default-theme@mozilla.org', 'rgba(255, 255, 255, 0.8)',
-                                'rgba(%d, %d, %d, 1)' % tuple(bytes.fromhex(p['color'][1:]))) for p in profiles])
-            for p in profiles:
-                theme = {'type': 'gradient', 'opacity': 0.8, 'gradientColors': [{'c': p['color'], 'isCustom': True, 'isPrimary': True}]}
-                data = json.dumps({'spaces': [{'uuid': '{' + str(uuid.uuid4()) + '}', 'name': 'Space', 'containerTabId': 0, 'theme': theme}]}).encode()
-                n = len(data) - 15
-                with open(f"{root}/{p['dir']}/zen-sessions.jsonlz4", 'wb') as f:
-                    f.write(b'mozLz40\0' + struct.pack('<I', len(data)) + b'\xf0' + b'\xff' * (n // 255) + bytes([n % 255]) + data)
-                addons = [{'id': i, 'type': 'extension', 'location': 'app-profile', 'visible': True, 'defaultLocale': {},
-                           'version': json.loads(zipfile.ZipFile(f"{root}/{p['dir']}/extensions/{i}.xpi").read('manifest.json'))['version']}
-                          for i in exts]
-                with open(f"{root}/{p['dir']}/extensions.json", 'w') as f:
-                    json.dump({'schemaVersion': 37, 'addons': addons}, f)
-          - "{{ zen_root }}"
-          - "{{ zen_store }}"
-          - "{{ zen_profiles | to_json }}"
-          - "{{ zen_extensions | list | to_json }}"
-        creates: "{{ zen_root }}/Profile Groups"
-
-    - name: Dono dos arquivos dos perfis
-      ansible.builtin.file:
-        path: "{{ zen_root }}"
-        recurse: true
-        owner: "{{ zen_user }}"
-        group: "{{ zen_user }}"
+    - name: Dono dos perfis
+      ansible.builtin.file: { path: "{{ zen_root }}", recurse: true, owner: "{{ zen_user }}", group: "{{ zen_user }}" }
