@@ -13,17 +13,21 @@
       content: |
         pref("zen.welcome-screen.seen", true);
         pref("zen.updates.show-update-notification", false);
-        pref("startup.homepage_welcome_url", "");
         pref("startup.homepage_welcome_url.additional", "");
-        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
-        pref("zen.view.compact.enable-at-startup", true);   
-        pref("layout.frame_rate", 200); 
-        pref("zen.tabs.show-newtab-vertical", false);
-    
+        pref("zen.view.compact.enable-at-startup", true);
+        pref("zen.view.show-newtab-button-top", false);
+        pref("layout.frame_rate", 200);
+        pref("identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", true);
+        pref("browser.promo.syncPromo.history.signin.dismissed", true);
+        pref("browser.promo.syncPromo.bookmarks.signin.dismissed", true);
+        pref("media.webspeech.synth.dont_notify_on_error", true);
+        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
+ 
     - dest: policies/policies.json
       content: |
         {"policies": {
           "DisableAppUpdate": true,
+          "DontCheckDefaultBrowser": true,
           "NoDefaultBookmarks": true,
           "PasswordManagerEnabled": false,
           "AutofillAddressEnabled": false,
@@ -50,3 +54,4 @@
             "spa-1", "user-filters"
           ]}}}}
         }}
+ 
