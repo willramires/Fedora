@@ -150,5 +150,5 @@
     - ansible.builtin.copy:
         dest: "{{ zen_dir }}/{{ item.name }}/xulstore.json"
         force: false
-        content: '{"chrome://browser/content/browser.xhtml": {"navigator-toolbox": {"width": "500px"}}}'
+        content: '{"chrome://browser/content/browser.xhtml": {"main-window": {"sizemode": "maximized"}, "navigator-toolbox": {"width": "500px"}}}'
       loop: "{{ zen_profiles }}"
