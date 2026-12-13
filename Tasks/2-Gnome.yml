@@ -1,9 +1,11 @@
 - ansible.builtin.shell: |
     set -e
-    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx tilingshell@ferrarodomenico.com copyous@boerdereinar.dev; do
-    curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
+    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx copyous@boerdereinar.dev; do
+      curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
       gnome-extensions install --force /tmp/ext.zip
     done
+    curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/tandem-raise@tomdryer.com.shell-extension.zip?shell_version=50"
+    gnome-extensions install --force /tmp/ext.zip
     curl -fL https://github.com/AlexanderVanhee/gradia-capture/archive/refs/heads/master.tar.gz | tar xz -C /tmp
     /tmp/gradia-capture-master/build.sh -i
   become: true
@@ -64,6 +66,7 @@
       [org/gnome/shell]
       enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx', 'tilingshell@ferrarodomenico.com', 'copyous@boerdereinar.dev']     
       favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop']
+      disable-extension-version-validation=true
 
       [org/gnome/shell/extensions/just-perfection]
       activities-button=false
