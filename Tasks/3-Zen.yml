@@ -28,6 +28,8 @@
         pref("browser.translations.neverTranslateLanguages", "pt");
         pref("browser.newtabpage.activity-stream.default.sites", "", locked);
         pref("browser.profiles.enabled", true);
+        pref("browser.profiles.created", true);
+        pref("toolkit.profiles.storeID", "0a1b2c3d");
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action","_74145f27-f039-47ce-a470-a662b129930a_-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
  
     - dest: policies/policies.json
@@ -70,39 +72,49 @@
 - become: true
   become_user: willramires
   vars:
+    zen_dir: ~/.var/app/app.zen_browser.zen/.zen
     zen_profiles:
-      - { name: Will, color: "#3c0c6c" }
-      - { name: Tom,  color: "#0c6c3c" }
+      - { name: Will, color: "#3c0c6c", avatar: star }
+      - { name: Tom,  color: "#0c6c3c", avatar: flower }
   block:
     - ansible.builtin.file:
-        path: ~/.var/app/app.zen_browser.zen/.zen/{{ item.name }}/chrome
+        path: "{{ zen_dir }}/{{ item }}"
         state: directory
-      loop: "{{ zen_profiles }}"
+      loop: "{{ zen_profiles | map(attribute='name') | map('regex_replace', '$', '/chrome') | list + ['Profile Groups'] }}"
  
     - ansible.builtin.copy:
-        dest: ~/.var/app/app.zen_browser.zen/.zen/profiles.ini
+        dest: "{{ zen_dir }}/profiles.ini"
         force: false
         content: |
           [General]
           StartWithLastProfile=1
           Version=2
-          {% for p in zen_profiles %}
  
-          [Profile{{ loop.index0 }}]
-          Name={{ p.name }}
+          [Profile0]
+          Name=Will
           IsRelative=1
-          Path={{ p.name }}
-          {% if loop.first %}
+          Path=Will
           Default=1
-          {% endif %}
-          {% endfor %}
+          StoreID=0a1b2c3d
  
           [Install2953CB39A2589173]
-          Default={{ zen_profiles[0].name }}
+          Default=Will
           Locked=1
  
+    - ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - import os, sqlite3, sys; sqlite3.connect(os.path.expanduser(sys.argv[1])).executescript(sys.argv[2])
+          - "{{ zen_dir }}/Profile Groups/0a1b2c3d.sqlite"
+          - |
+            CREATE TABLE IF NOT EXISTS Profiles (id INTEGER PRIMARY KEY, path TEXT UNIQUE, name TEXT, avatar TEXT, themeId TEXT, themeFg TEXT, themeBg TEXT);
+            {% for p in zen_profiles %}
+            INSERT OR REPLACE INTO Profiles (path, name, avatar, themeId, themeFg, themeBg) VALUES ('{{ p.name }}', '{{ p.name }}', '{{ p.avatar }}', 'default-theme@mozilla.org', 'rgb(255,255,255)', '{{ p.color }}');
+            {% endfor %}
+ 
     - ansible.builtin.copy:
-        dest: ~/.var/app/app.zen_browser.zen/.zen/{{ item.name }}/chrome/userChrome.css
+        dest: "{{ zen_dir }}/{{ item.name }}/chrome/userChrome.css"
         content: |
           #zen-browser-background,
           #zen-toolbar-background {
@@ -112,4 +124,3 @@
             --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
           }
       loop: "{{ zen_profiles }}"
- 
