@@ -117,6 +117,8 @@
     - ansible.builtin.copy:
         dest: "{{ zen_dir }}/{{ item.name }}/chrome/userChrome.css"
         content: |
+          #zen-update-animation,
+          #zen-update-animation-border { display: none !important; }
           #zen-browser-background,
           #zen-toolbar-background {
             --zen-main-browser-background: {{ item.color }} !important;
@@ -126,7 +128,7 @@
           }
           ::selection { background-color: {{ item.color }} !important; color: #fff !important; }
       loop: "{{ zen_profiles }}"
- 
+    
     - ansible.builtin.copy:
         dest: "{{ zen_dir }}/{{ item.name }}/chrome/userContent.css"
         content: |
