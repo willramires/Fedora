@@ -64,7 +64,7 @@
       donation-reminder-enabled=false
 
       [org/gnome/shell]
-      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx', 'tilingshell@ferrarodomenico.com', 'copyous@boerdereinar.dev']     
+      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx', 'tandem-raise@tomdryer.com', 'copyous@boerdereinar.dev']      
       favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop']
       disable-extension-version-validation=true
 
