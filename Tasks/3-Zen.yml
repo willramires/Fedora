@@ -21,6 +21,7 @@
         pref("browser.promo.syncPromo.history.signin.dismissed", true);
         pref("browser.promo.syncPromo.bookmarks.signin.dismissed", true);
         pref("media.webspeech.synth.dont_notify_on_error", true);
+        pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
  
     - dest: policies/policies.json
@@ -55,3 +56,37 @@
           ]}}}}
         }}
  
+- ansible.builtin.file:
+    path: ~/.var/app/app.zen_browser.zen/.zen/default/chrome
+    state: directory
+  become: true
+  become_user: willramires
+ 
+- ansible.builtin.copy:
+    dest: ~/.var/app/app.zen_browser.zen/.zen/{{ item.dest }}
+    content: "{{ item.content }}"
+    force: "{{ item.force | default(true) }}"
+  become: true
+  become_user: willramires
+  loop:
+    - dest: profiles.ini
+      force: false
+      content: |
+        [General]
+        StartWithLastProfile=1
+        Version=2
+ 
+        [Profile0]
+        Name=default
+        IsRelative=1
+        Path=default
+        Default=1
+ 
+    - dest: default/chrome/userChrome.css
+      content: |
+        :root {
+          --zen-main-browser-background: #2a1b3d !important;
+          --zen-main-browser-background-toolbar: #2a1b3d !important;
+          --zen-main-browser-background-old: #2a1b3d !important;
+          --zen-main-browser-background-toolbar-old: #2a1b3d !important;
+        }
