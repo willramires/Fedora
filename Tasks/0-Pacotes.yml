@@ -1,0 +1,33 @@
+- ansible.builtin.dnf:
+    name:
+      - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
+      - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
+    disable_gpg_check: true
+
+- ansible.builtin.dnf:
+    name: [akmod-nvidia, ddcutil, cronie]
+    
+- ansible.builtin.dnf:
+    name: [
+      libreoffice-core, firefox, mediawriter, gnome-software,
+      malcontent-control, showtime, papers, gnome-color-manager,
+      gnome-system-monitor, baobab, decibels, gnome-boxes,
+      gnome-calculator, gnome-calendar, gnome-characters, gnome-clocks,
+      gnome-connections, gnome-contacts, gnome-disk-utility,
+      gnome-font-viewer, gnome-logs, gnome-maps, gnome-text-editor,
+      gnome-tour, gnome-weather, loupe, simple-scan, snapshot, yelp,
+      ibus-hangul, anthy-unicode, libpinyin, m17n-db,
+      gnome-shell-extension-common, gnome-shell-extension-background-logo
+    ]
+    state: absent
+    allowerasing: true
+
+- community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+
+- community.general.flatpak:
+    name:
+      - app.zen_browser.zen
+  environment:
+    FLATPAK_GL_DRIVERS: "nvidia-{{ lookup('pipe', 'rpm -q --qf %{VERSION} xorg-x11-drv-nvidia') | replace('.', '-') }}:default"
