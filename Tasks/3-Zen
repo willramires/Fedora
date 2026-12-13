@@ -1,0 +1,9 @@
+- ansible.builtin.file:
+    path: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/defaults/pref
+    state: directory
+
+- ansible.builtin.copy:
+    dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/defaults/pref/ansible.js
+    content: |
+      pref("zen.welcome-screen.seen", true);
+      pref("zen.updates.show-update-notification", false);
