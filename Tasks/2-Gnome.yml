@@ -1,7 +1,7 @@
 - ansible.builtin.shell: |
     set -e
-    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx; do
-      curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
+    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx tilingshell@ferrarodomenico.com copyous@boerdereinar.dev; do
+    curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
       gnome-extensions install --force /tmp/ext.zip
     done
     curl -fL https://github.com/AlexanderVanhee/gradia-capture/archive/refs/heads/master.tar.gz | tar xz -C /tmp
