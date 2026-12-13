@@ -75,7 +75,7 @@
     zen_dir: ~/.var/app/app.zen_browser.zen/.zen
     zen_profiles:
       - { name: Will, color: "#3c0c6c", avatar: star }
-      - { name: Tom,  color: "#0c6c3c", avatar: flower }
+      - { name: Tom,  color: "#0b259a", avatar: flower }
   block:
     - ansible.builtin.file:
         path: "{{ zen_dir }}/{{ item }}"
@@ -123,6 +123,24 @@
             --zen-main-browser-background-toolbar: {{ item.color }} !important;
             --zen-main-browser-background-old: {{ item.color }} !important;
             --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
+          }
+          ::selection { background-color: {{ item.color }} !important; color: #fff !important; }
+      loop: "{{ zen_profiles }}"
+ 
+    - ansible.builtin.copy:
+        dest: "{{ zen_dir }}/{{ item.name }}/chrome/userContent.css"
+        content: |
+          ::selection { background-color: {{ item.color }} !important; color: #fff !important; }
+      loop: "{{ zen_profiles }}"
+ 
+    - ansible.builtin.copy:
+        dest: "{{ zen_dir }}/{{ item.name }}/customKeys.json"
+        content: |
+          {
+          {% for i in range(1, 9) %}
+            "key_selectTab{{ i }}": {"modifiers": "accel", "key": "{{ i }}"},
+          {% endfor %}
+            "key_selectLastTab": {"modifiers": "accel", "key": "9"}
           }
       loop: "{{ zen_profiles }}"
  
