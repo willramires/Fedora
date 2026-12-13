@@ -4,7 +4,7 @@
   loop:
     - defaults/pref
     - policies
-
+ 
 - ansible.builtin.copy:
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/{{ item.dest }}
     content: "{{ item.content }}"
@@ -14,41 +14,29 @@
         pref("zen.welcome-screen.seen", true);
         pref("zen.updates.show-update-notification", false);
         pref("startup.homepage_welcome_url.additional", "");
-        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":[],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
-
+        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
+ 
     - dest: policies/policies.json
       content: |
-        {
-          "policies": {
-            "DisableAppUpdate": true,
-            "ExtensionSettings": {
-              "uBlock0@raymondhill.net": {
-                "installation_mode": "force_installed",
-                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
-                "private_browsing": true
-              }
-            },
-            "3rdparty": {
-              "Extensions": {
-                "uBlock0@raymondhill.net": {
-                  "toOverwrite": {
-                    "filterLists": [
-                      "ublock-filters", "ublock-badware", "ublock-privacy", "ublock-unbreak",
-                      "ublock-quick-fixes", "ublock-experimental",
-                      "adguard-generic", "adguard-mobile", "easylist",
-                      "adguard-spyware-url", "block-lan", "easyprivacy",
-                      "urlhaus-1", "curben-phishing",
-                      "adguard-cookies", "ublock-cookies-adguard", "fanboy-cookiemonster", "ublock-cookies-easylist",
-                      "adguard-social", "fanboy-social", "fanboy-thirdparty_social", "adguard-popup-overlays",
-                      "adguard-mobile-app-banners", "adguard-other-annoyances", "adguard-widgets", "easylist-annoyances",
-                      "easylist-chat", "fanboy-ai-suggestions", "easylist-newsletters", "easylist-notifications",
-                      "ublock-annoyances",
-                      "dpollock-0", "plowe-0",
-                      "spa-1", "user-filters"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        }
+        {"policies": {
+          "DisableAppUpdate": true,
+          "ExtensionSettings": {"uBlock0@raymondhill.net": {
+            "installation_mode": "force_installed",
+            "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+            "private_browsing": true
+          }},
+          "3rdparty": {"Extensions": {"uBlock0@raymondhill.net": {"toOverwrite": {"filterLists": [
+            "ublock-filters", "ublock-badware", "ublock-privacy", "ublock-unbreak",
+            "ublock-quick-fixes", "ublock-experimental",
+            "adguard-generic", "adguard-mobile", "easylist",
+            "adguard-spyware-url", "block-lan", "easyprivacy",
+            "urlhaus-1", "curben-phishing",
+            "adguard-cookies", "ublock-cookies-adguard", "fanboy-cookiemonster", "ublock-cookies-easylist",
+            "adguard-social", "fanboy-social", "fanboy-thirdparty_social", "adguard-popup-overlays",
+            "adguard-mobile-app-banners", "adguard-other-annoyances", "adguard-widgets", "easylist-annoyances",
+            "easylist-chat", "fanboy-ai-suggestions", "easylist-newsletters", "easylist-notifications",
+            "ublock-annoyances",
+            "dpollock-0", "plowe-0",
+            "spa-1", "user-filters"
+          ]}}}}
+        }}
