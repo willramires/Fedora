@@ -17,10 +17,20 @@
         pref("startup.homepage_welcome_url.additional", "");
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
         pref("zen.view.compact.enable-at-startup", true);   
+        pref("layout.frame_rate", 200); 
+        pref("zen.view.show-newtab-button-top", false);
+    
     
     - dest: policies/policies.json
       content: |
         {"policies": {
+          "DisableAppUpdate": true,
+          "NoDefaultBookmarks": true,
+          "PasswordManagerEnabled": false,
+          "AutofillAddressEnabled": false,
+          "AutofillCreditCardEnabled": false,
+          "SearchEngines": {"Remove": ["Bing", "DuckDuckGo", "Perplexity", "Wikipedia (en)"]},
+          "EnableTrackingProtection": {"Category": "strict", "BaselineExceptions": false, "ConvenienceExceptions": false, "Locked": true},
           "ExtensionSettings": {"uBlock0@raymondhill.net": {
             "installation_mode": "force_installed",
             "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
