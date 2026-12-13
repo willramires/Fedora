@@ -55,4 +55,17 @@
       [org/gnome/settings-daemon/plugins/housekeeping]
       donation-reminder-enabled=false
 
+      [org/gnome/shell/extensions/just-perfection]
+      activities-button=false
+      dash-separator=false
+      panel=false
+      panel-in-overview=true
+      quick-settings-airplane-mode=false
+      quick-settings-dark-mode=false
+      quick-settings-do-not-disturb=false
+      search=false
+      show-apps-button=false
+      type-to-search=false
+      window-preview-caption=false
+
 - ansible.builtin.command: dconf update
