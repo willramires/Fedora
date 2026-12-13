@@ -28,7 +28,7 @@
         pref("browser.translations.neverTranslateLanguages", "pt");
         pref("browser.newtabpage.activity-stream.default.sites", "", locked);
         pref("browser.profiles.enabled", true);
-        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
+        pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action","_74145f27-f039-47ce-a470-a662b129930a_-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
  
     - dest: policies/policies.json
       content: |
