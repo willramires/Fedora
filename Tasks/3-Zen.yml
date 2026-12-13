@@ -7,3 +7,4 @@
     content: |
       pref("zen.welcome-screen.seen", true);
       pref("zen.updates.show-update-notification", false);
+      pref("startup.homepage_welcome_url.additional", "");
