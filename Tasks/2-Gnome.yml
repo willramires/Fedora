@@ -1,6 +1,6 @@
 - ansible.builtin.shell: |
     set -e
-    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np; do
+    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx; do
       curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
       gnome-extensions install --force /tmp/ext.zip
     done
@@ -62,7 +62,7 @@
       donation-reminder-enabled=false
 
       [org/gnome/shell]
-      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io']      
+      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx']      
       favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop']
 
       [org/gnome/shell/extensions/just-perfection]
