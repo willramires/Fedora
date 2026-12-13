@@ -69,39 +69,47 @@
  
 - become: true
   become_user: willramires
+  vars:
+    zen_profiles:
+      - { name: Will, color: "#3c0c6c" }
+      - { name: Tom,  color: "#0c6c3c" }
   block:
     - ansible.builtin.file:
-        path: ~/.var/app/app.zen_browser.zen/.zen/default/chrome
+        path: ~/.var/app/app.zen_browser.zen/.zen/{{ item.name }}/chrome
         state: directory
+      loop: "{{ zen_profiles }}"
  
     - ansible.builtin.copy:
-        dest: ~/.var/app/app.zen_browser.zen/.zen/{{ item.dest }}
-        content: "{{ item.content }}"
-        force: "{{ item.force | default(true) }}"
-      loop:
-        - dest: profiles.ini
-          force: false
-          content: |
-            [General]
-            StartWithLastProfile=1
-            Version=2
+        dest: ~/.var/app/app.zen_browser.zen/.zen/profiles.ini
+        force: false
+        content: |
+          [General]
+          StartWithLastProfile=1
+          Version=2
+          {% for p in zen_profiles %}
  
-            [Profile0]
-            Name=default
-            IsRelative=1
-            Path=default
-            Default=1
+          [Profile{{ loop.index0 }}]
+          Name={{ p.name }}
+          IsRelative=1
+          Path={{ p.name }}
+          {% if loop.first %}
+          Default=1
+          {% endif %}
+          {% endfor %}
  
-            [Install2953CB39A2589173]
-            Default=default
-            Locked=1
+          [Install2953CB39A2589173]
+          Default={{ zen_profiles[0].name }}
+          Locked=1
  
-        - dest: default/chrome/userChrome.css
-          content: |
-            #zen-browser-background,
-            #zen-toolbar-background {
-              --zen-main-browser-background: #3c0c6c !important;
-              --zen-main-browser-background-toolbar: #3c0c6c !important;
-              --zen-main-browser-background-old: #3c0c6c !important;
-              --zen-main-browser-background-toolbar-old: #3c0c6c !important;
-            }
+    - ansible.builtin.copy:
+        dest: ~/.var/app/app.zen_browser.zen/.zen/{{ item.name }}/chrome/userChrome.css
+        content: |
+          #zen-browser-background,
+          #zen-toolbar-background {
+            --zen-main-browser-background: {{ item.color }} !important;
+            --zen-main-browser-background-toolbar: {{ item.color }} !important;
+            --zen-main-browser-background-old: {{ item.color }} !important;
+            --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
+          }
+      loop: "{{ zen_profiles }}"
+ 
