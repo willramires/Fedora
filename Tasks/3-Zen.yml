@@ -16,7 +16,7 @@
         pref("startup.homepage_welcome_url", "");
         pref("startup.homepage_welcome_url.additional", "");
         pref("zen.view.compact.enable-at-startup", true);
-        pref("zen.view.show-newtab-button-top", false);
+        pref("zen.tabs.show-newtab-vertical", false);
         pref("layout.frame_rate", 200);
         pref("identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", true);
         pref("browser.promo.syncPromo.history.signin.dismissed", true);
