@@ -82,6 +82,10 @@
         Path=default
         Default=1
  
+        [Install2953CB39A2589173]
+        Default=default
+        Locked=1
+ 
     - dest: default/chrome/userChrome.css
       content: |
         :root {
