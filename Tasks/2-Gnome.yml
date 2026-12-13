@@ -1,4 +1,4 @@
-- ansible.builtin.shell: curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/{{ item }}.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)" && unzip -o /tmp/ext.zip -d /usr/share/gnome-shell/extensions/{{ item }}
+- ansible.builtin.shell: curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/{{ item }}.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)" && unzip -o /tmp/ext.zip -d /usr/share/gnome-shell/extensions/{{ item }} && chmod -R a+rX /usr/share/gnome-shell/extensions/{{ item }}
   loop:
     - just-perfection-desktop@just-perfection
     - sound-percentage@subashghimire.info.np
