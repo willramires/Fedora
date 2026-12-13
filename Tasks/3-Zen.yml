@@ -13,6 +13,7 @@
       content: |
         pref("zen.welcome-screen.seen", true);
         pref("zen.updates.show-update-notification", false);
+        pref("startup.homepage_welcome_url", "");
         pref("startup.homepage_welcome_url.additional", "");
         pref("zen.view.compact.enable-at-startup", true);
         pref("zen.view.show-newtab-button-top", false);
@@ -89,8 +90,8 @@
           content: |
             #zen-browser-background,
             #zen-toolbar-background {
-              --zen-main-browser-background: #2a1b3d !important;
-              --zen-main-browser-background-toolbar: #2a1b3d !important;
-              --zen-main-browser-background-old: #2a1b3d !important;
-              --zen-main-browser-background-toolbar-old: #2a1b3d !important;
+              --zen-main-browser-background: #3c0c6c !important;
+              --zen-main-browser-background-toolbar: #3c0c6c !important;
+              --zen-main-browser-background-old: #3c0c6c !important;
+              --zen-main-browser-background-toolbar-old: #3c0c6c !important;
             }
