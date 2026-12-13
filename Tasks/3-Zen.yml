@@ -18,8 +18,7 @@
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
         pref("zen.view.compact.enable-at-startup", true);   
         pref("layout.frame_rate", 200); 
-        pref("zen.view.show-newtab-button-top", false);
-    
+        pref("zen.tabs.show-newtab-vertical", false);
     
     - dest: policies/policies.json
       content: |
