@@ -89,5 +89,7 @@
       blur=false
       [org/gnome/shell/extensions/blur-my-shell/screenshot]
       blur=false
+      [org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
+      blur=false
 
 - ansible.builtin.command: dconf update
