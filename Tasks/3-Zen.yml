@@ -96,6 +96,7 @@
           Path=Will
           Default=1
           StoreID=0a1b2c3d
+          ShowSelector=1
  
           [Install2953CB39A2589173]
           Default=Will
@@ -123,4 +124,10 @@
             --zen-main-browser-background-old: {{ item.color }} !important;
             --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
           }
+      loop: "{{ zen_profiles }}"
+ 
+    - ansible.builtin.copy:
+        dest: "{{ zen_dir }}/{{ item.name }}/xulstore.json"
+        force: false
+        content: '{"chrome://browser/content/browser.xhtml": {"navigator-toolbox": {"width": "500px"}}}'
       loop: "{{ zen_profiles }}"
