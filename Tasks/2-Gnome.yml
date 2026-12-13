@@ -1,0 +1,10 @@
+- ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/Gnome
+    content: |
+      [org/gnome/desktop/interface]
+      color-scheme='prefer-dark'
+
+      [org/gnome/desktop/peripherals/mouse]
+      accel-profile='flat'
+
+- ansible.builtin.command: dconf update
