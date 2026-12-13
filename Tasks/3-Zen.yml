@@ -8,3 +8,4 @@
       pref("zen.welcome-screen.seen", true);
       pref("zen.updates.show-update-notification", false);
       pref("startup.homepage_welcome_url.additional", "");
+      pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":[],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
