@@ -1,9 +1,13 @@
-- ansible.builtin.shell: curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/{{ item }}.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)" && gnome-extensions install --force /tmp/ext.zip
+- ansible.builtin.shell: |
+    set -e
+    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np; do
+      curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
+      gnome-extensions install --force /tmp/ext.zip
+    done
+    curl -fL https://github.com/AlexanderVanhee/gradia-capture/archive/refs/heads/master.tar.gz | tar xz -C /tmp
+    /tmp/gradia-capture-master/build.sh -i
   become: true
   become_user: willramires
-  loop:
-    - just-perfection-desktop@just-perfection
-    - sound-percentage@subashghimire.info.np
 
 - ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/Gnome
@@ -58,7 +62,7 @@
       donation-reminder-enabled=false
 
       [org/gnome/shell]
-      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np']
+      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io']      
       favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop']
 
       [org/gnome/shell/extensions/just-perfection]
