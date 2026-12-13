@@ -15,7 +15,8 @@
         pref("zen.updates.show-update-notification", false);
         pref("startup.homepage_welcome_url.additional", "");
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action"],"zen-sidebar-foot-buttons":[]},"currentVersion":28}');
- 
+        pref("zen.view.compact.enable-at-startup: true")
+   
     - dest: policies/policies.json
       content: |
         {"policies": {
