@@ -127,7 +127,7 @@
             --zen-main-browser-background-old: {{ item.color }} !important;
             --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
           }
-          #urlbar[breakout-extend] .urlbar-background { background-color: {{ item.color }} !important; }
+          .urlbarView-row[selected] > .urlbarView-row-inner { background-color: {{ item.color }} !important; color: #fff !important; }
           ::selection { background-color: {{ item.color }} !important; color: #fff !important; }
       loop: "{{ zen_profiles }}"
     
