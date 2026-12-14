@@ -115,7 +115,7 @@
             INSERT OR REPLACE INTO Profiles (path, name, avatar, themeId, themeFg, themeBg) VALUES ('{{ p.name }}', '{{ p.name }}', '{{ p.avatar }}', 'default-theme@mozilla.org', 'rgb(255,255,255)', '{{ p.color }}');
             {% endfor %}
      
-     - ansible.builtin.copy:
+    - ansible.builtin.copy:
         dest: "{{ zen_dir }}/{{ item.name }}/chrome/userChrome.css"
         content: |
           #zen-update-animation,
