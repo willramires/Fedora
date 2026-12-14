@@ -4,7 +4,7 @@
 
 - ansible.builtin.shell: |
     set -e
-    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx copyous@boerdereinar.dev; do
+    for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx copyous@boerdereinar.dev user-accent-colors@fabito02; do
       curl -fLo /tmp/ext.zip "https://extensions.gnome.org/download-extension/$ext.shell-extension.zip?shell_version=$(gnome-shell --version | cut -d' ' -f3)"
       gnome-extensions install --force /tmp/ext.zip
     done
@@ -12,6 +12,7 @@
     gnome-extensions install --force /tmp/ext.zip
     curl -fL https://github.com/AlexanderVanhee/gradia-capture/archive/refs/heads/master.tar.gz | tar xz -C /tmp
     /tmp/gradia-capture-master/build.sh -i
+    flatpak override --user --filesystem=xdg-config/gtk-3.0 --filesystem=xdg-config/gtk-4.0
   become: true
   become_user: willramires
 
@@ -72,7 +73,7 @@
       donation-reminder-enabled=false
 
       [org/gnome/shell]
-      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx', 'tandem-raise@tomdryer.com', 'copyous@boerdereinar.dev']      
+      enabled-extensions=['just-perfection-desktop@just-perfection', 'sound-percentage@subashghimire.info.np', 'gradia-integration@alexandervanhee.github.io', 'blur-my-shell@aunetx', 'tandem-raise@tomdryer.com', 'copyous@boerdereinar.dev', 'user-accent-colors@fabito02']      
       favorite-apps=['org.gnome.Nautilus.desktop', 'app.zen_browser.zen.desktop']
       disable-extension-version-validation=true
 
@@ -88,6 +89,13 @@
       show-apps-button=false
       type-to-search=false
       window-preview-caption=false
+
+      [org/gnome/shell/extensions/chromaleon]
+      accent-color='#3c0c6c'
+      custom-color=true
+      persistent-choices=false
+      recolor-folders=true
+      recolor-apps=true
 
       [org/gnome/shell/extensions/blur-my-shell/panel]
       blur=false
