@@ -1,3 +1,7 @@
+- ansible.builtin.copy:
+    src: "{{ playbook_dir }}/Files/wallpaper.png"
+    dest: /usr/share/backgrounds/wallpaper.png
+
 - ansible.builtin.shell: |
     set -e
     for ext in just-perfection-desktop@just-perfection sound-percentage@subashghimire.info.np blur-my-shell@aunetx copyous@boerdereinar.dev; do
@@ -14,6 +18,10 @@
 - ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/Gnome
     content: |
+      [org/gnome/desktop/background]
+      picture-uri='file:///usr/share/backgrounds/wallpaper.png'
+      picture-uri-dark='file:///usr/share/backgrounds/wallpaper.png'
+      
       [org/gnome/desktop/interface]
       color-scheme='prefer-dark'
       accent-color='purple'
@@ -91,5 +99,4 @@
       blur=false
       [org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
       blur=false
-
 - ansible.builtin.command: dconf update
