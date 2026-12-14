@@ -90,13 +90,6 @@
       type-to-search=false
       window-preview-caption=false
 
-      [org/gnome/shell/extensions/chromaleon]
-      accent-color='#3c0c6c'
-      custom-color=true
-      persistent-choices=false
-      recolor-folders=true
-      recolor-apps=true
-
       [org/gnome/shell/extensions/blur-my-shell/panel]
       blur=false
       [org/gnome/shell/extensions/blur-my-shell/popup]
@@ -108,3 +101,16 @@
       [org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
       blur=false
 - ansible.builtin.command: dconf update
+
+- ansible.builtin.shell: |
+    export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
+    d=/org/gnome/shell/extensions/chromaleon
+    dconf write $d/custom-color true
+    dconf write $d/persistent-choices false
+    dconf write $d/morewaita false
+    dconf write $d/recolor-folders true
+    dconf write $d/recolor-apps true
+    dconf reset $d/accent-color
+    dconf write $d/accent-color "'#3c0c6c'"
+  become: true
+  become_user: willramires
