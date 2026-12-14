@@ -128,6 +128,7 @@
             --zen-main-browser-background-toolbar-old: {{ item.color }} !important;
           }
           .urlbarView-row[selected] > .urlbarView-row-inner { background-color: {{ item.color }} !important; color: #fff !important; }
+          menu[_moz-menuactive]:not([disabled]), menuitem[_moz-menuactive]:not([disabled]) { background-color: {{ item.color }} !important; color: #fff !important; }
           ::selection { background-color: {{ item.color }} !important; color: #fff !important; }
       loop: "{{ zen_profiles }}"
     
