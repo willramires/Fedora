@@ -38,6 +38,7 @@
       [org/gnome/nautilus/preferences]
       date-time-format='detailed'
       default-sort-order='type'
+      migrated-gtk-settings=true
 
       [org/gnome/nautilus/icon-view]
       captions=['date_modified', 'size', 'none']
