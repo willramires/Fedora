@@ -90,6 +90,13 @@
       type-to-search=false
       window-preview-caption=false
 
+      [org/gnome/shell/extensions/chromaleon]
+      accent-color='#3c0c6c'
+      custom-color=true
+      persistent-choices=false
+      recolor-folders=true
+      recolor-apps=true
+
       [org/gnome/shell/extensions/blur-my-shell/panel]
       blur=false
       [org/gnome/shell/extensions/blur-my-shell/popup]
@@ -102,18 +109,11 @@
       blur=false
 - ansible.builtin.command: dconf update
 
-- ansible.builtin.shell: |
-    export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
-    d=/org/gnome/shell/extensions/chromaleon/
-    dconf reset -f $d
-    dconf load $d <<EOF
-    [/]
-    accent-color='#3c0c6c'
-    custom-color=true
-    persistent-choices=false
-    recolor-folders=true
-    EOF
-    sleep 5
-    dconf write ${d}recolor-apps true
-  become: true
-  become_user: willramires
+- ansible.builtin.copy:
+    dest: /etc/xdg/autostart/chromaleon-icones.desktop
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=ChromaLeon ícones
+      NoDisplay=true
+      Exec=sh -c '[ -d ~/.local/share/icons/ChromaLeon ] || { sleep 3; dconf write /org/gnome/shell/extensions/chromaleon/recolor-apps false; sleep 5; dconf reset /org/gnome/shell/extensions/chromaleon/recolor-apps; }'
