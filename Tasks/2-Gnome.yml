@@ -104,13 +104,16 @@
 
 - ansible.builtin.shell: |
     export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
-    d=/org/gnome/shell/extensions/chromaleon
-    dconf write $d/custom-color true
-    dconf write $d/persistent-choices false
-    dconf write $d/morewaita false
-    dconf write $d/recolor-folders true
-    dconf write $d/recolor-apps true
-    dconf reset $d/accent-color
-    dconf write $d/accent-color "'#3c0c6c'"
+    d=/org/gnome/shell/extensions/chromaleon/
+    dconf reset -f $d
+    dconf load $d <<EOF
+    [/]
+    accent-color='#3c0c6c'
+    custom-color=true
+    persistent-choices=false
+    recolor-folders=true
+    EOF
+    sleep 5
+    dconf write ${d}recolor-apps true
   become: true
   become_user: willramires
