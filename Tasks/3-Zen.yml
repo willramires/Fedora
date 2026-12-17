@@ -77,6 +77,7 @@
     zen_profiles:
       - { name: Will, color: "#3c0c6c", avatar: star }
       - { name: Tom,  color: "#0b259a", avatar: flower }
+      - { name: Outros, color: "#0b6b2e", avatar: book }
   block:
     - ansible.builtin.file:
         path: "{{ zen_dir }}/{{ item }}"
