@@ -75,7 +75,9 @@
   vars:
     zen_dir: ~/.var/app/app.zen_browser.zen/.zen
     zen_profiles:
-      - { name: Estudos, color: "#0b6b2e", avatar: book }
+      - { name: Will, color: "#3c0c6c", avatar: star }
+      - { name: Tom,  color: "#0b259a", avatar: flower }
+      - { name: Outros, color: "#0b6b2e", avatar: book }
   block:
     - ansible.builtin.file:
         path: "{{ zen_dir }}/{{ item }}"
@@ -91,15 +93,15 @@
           Version=2
  
           [Profile0]
-          Name=Estudos
+          Name=Will
           IsRelative=1
-          Path=Estudos
+          Path=Will
           Default=1
           StoreID=0a1b2c3d
           ShowSelector=1
  
           [Install2953CB39A2589173]
-          Default=Estudos
+          Default=Will
           Locked=1
  
     - ansible.builtin.command:
