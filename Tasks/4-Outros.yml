@@ -1,0 +1,25 @@
+- become: true
+  become_user: willramires
+  block:
+    - ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - import os, sqlite3, sys; sqlite3.connect(os.path.expanduser(sys.argv[1])).executescript(sys.argv[2])
+          - ~/.var/app/com.modrinth.ModrinthApp/data/ModrinthApp/app.db
+          - UPDATE settings SET extra_launch_args = jsonb_array('-Dvoxy.geometryBufferSizeOverrideMB=1024');
+        removes: ~/.var/app/com.modrinth.ModrinthApp/data/ModrinthApp/app.db
+
+    - ansible.builtin.lineinfile:
+        path: ~/.var/app/com.spotify.Client/config/spotify/Users/315cgvok6a624lt4eelwnv6cojry-user/prefs
+        create: true
+        regexp: "^{{ item | split('=') | first }}="
+        line: "{{ item }}"
+      loop:
+        - audio.play_bitrate_enumeration=4
+        - audio.play_bitrate_non_metered_enumeration=4
+        - audio.play_bitrate_non_metered_migrated=true
+        - audio.sync_bitrate_enumeration=4
+        - audio.allow_downgrade=false
+        - audio.normalize_v2=false
+        - ui.hide_hpto=true
