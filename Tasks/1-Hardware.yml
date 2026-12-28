@@ -35,5 +35,7 @@
     content: |
       * * * * * root h=$(date +\%H\%M); [ $h -ge 1730 -o $h -lt 0500 ] && b=0 || b=50; [ "$(cat /run/brilho 2>/dev/null)" = $b ] || { ddcutil setvcp 10 $b >/dev/null 2>&1 && echo $b > /run/brilho; }
 
-- ansible.builtin.command: nmcli radio wifi off
-- ansible.builtin.command: rfkill block bluetooth
+- ansible.builtin.copy:
+    dest: /etc/cron.d/radios
+    content: |
+      @reboot root nmcli radio wifi off && rfkill block bluetooth && rm /etc/cron.d/radios
