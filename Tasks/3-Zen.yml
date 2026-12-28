@@ -19,6 +19,7 @@
         pref("zen.tabs.show-newtab-vertical", false);
         pref("zen.view.show-newtab-button-top", false);
         pref("layout.frame_rate", 200);
+        pref("dom.webgpu.enabled", true);
         pref("identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", true);
         pref("browser.promo.syncPromo.history.signin.dismissed", true);
         pref("browser.promo.syncPromo.bookmarks.signin.dismissed", true);
