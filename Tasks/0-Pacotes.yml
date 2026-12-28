@@ -9,7 +9,7 @@
     
 - ansible.builtin.dnf:
     name: [
-      libreoffice-core, firefox, mediawriter, gnome-software,
+      libreoffice*, firefox, mediawriter, gnome-software,
       malcontent-control, showtime, papers, gnome-color-manager,
       gnome-system-monitor, baobab, decibels, gnome-boxes,
       gnome-calculator, gnome-calendar, gnome-characters, gnome-clocks,
