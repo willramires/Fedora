@@ -1,10 +1,28 @@
-# Lê o EDID das telas conectadas: o GNOME ignora o monitors.xml inteiro se conector, fabricante, modelo ou serial de qualquer uma não bater
+# Lê o EDID e os modos das telas conectadas: o GNOME ignora o monitors.xml inteiro se conector, fabricante, modelo ou serial de qualquer uma não bater,
+# ou se a placa de vídeo não oferecer exatamente a taxa pedida (o AOC faz 144 Hz, mas HDMI antigo só chega a 60)
 - ansible.builtin.command:
     argv:
       - python3
       - -c
       - |
-        import glob, json, re
+        import ctypes, fcntl, glob, json, re, struct
+        def hz_1080p(d):
+            # DRM_IOCTL_MODE_GETCONNECTOR: a 1ª chamada conta os modos, a 2ª copia; o cálculo da taxa é o mesmo do mutter
+            cid = int(open(d + '/connector_id').read())
+            with open('/dev/dri/' + d.split('/')[-1].split('-')[0], 'rb') as dri:
+                def pede(n, buf):
+                    c = bytearray(struct.pack('=4Q12I', 0, ctypes.addressof(buf), 0, 0, n, 0, 0, 0, cid, *[0] * 7))
+                    fcntl.ioctl(dri, 0xC05064A7, c)
+                    return struct.unpack_from('=I', c, 32)[0]
+                n = pede(1, ctypes.create_string_buffer(68))
+                buf = ctypes.create_string_buffer(68 * max(n, 1))
+                n = min(n, pede(n, buf)) if n else 0
+            taxas = [0]
+            for i in range(n):
+                clock, w, _, _, ht, _, h, _, _, vt, vscan, _, flags = struct.unpack_from('=I10H2I', buf, 68 * i)
+                if (w, h) == (1920, 1080) and not flags & 16:
+                    taxas.append(clock * 1000 / (ht * vt * max(vscan, 1)))
+            return max(taxas)
         telas = []
         for f in sorted(glob.glob('/sys/class/drm/card*-*/edid')):
             e = open(f, 'rb').read()
@@ -15,10 +33,29 @@
                 'connector': re.sub(r'^card\d+-', '', f.split('/')[-2]).replace('HDMI-A', 'HDMI'),
                 'vendor': ''.join(chr(64 + (v >> n & 31)) for n in (10, 5, 0)),
                 'product': txt.get(0xFC) or '0x%04x' % int.from_bytes(e[10:12], 'little'),
-                'serial': txt.get(0xFF) or '0x%08x' % int.from_bytes(e[12:16], 'little')})
+                'serial': txt.get(0xFF) or '0x%08x' % int.from_bytes(e[12:16], 'little'),
+                'hz': '%.3f' % (hz_1080p(f[:-5]) or 60)})
         print(json.dumps(telas))
   register: edid
   changed_when: false
+  tags: desempenho
+
+# HDMI limitado a 225 MHz (Ivy Bridge): os 100/120/144 Hz do AOC não passam, mas 100 Hz com blanking menor (224 MHz) passa.
+# O EDID abaixo é o do AOC com 75, 95 e 100 Hz no lugar de 144, 120 e 100. Vale para qualquer tela ligada nessa porta
+- ansible.builtin.set_fact:
+    aoc_lento: "{{ edid.stdout | from_json | selectattr('vendor', 'eq', 'AOC') | selectattr('connector', 'eq', 'HDMI-1') | map(attribute='hz') | map('float') | select('lt', 99) | list | length > 0 }}"
+  tags: desempenho
+
+- ansible.builtin.shell: |
+    set -e
+    grubby --info=ALL | grep -q aoc-100hz && exit 0
+    mkdir -p /usr/lib/firmware/edid
+    echo 'AP///////wAF4wInGQIAACMfAQOAPCJ4Khy1qVBFpCcNUFS/7wDRwIGAMWgxfEVoRXxhaGF8AjqAGHE4LUBYLEUAVlAhAAAeKkSAoHA4J0AwIDUAVlAhAAAaAAAA/AAyN0cyRzQKICAgICAgAAAA/QAwkB6gHgAKICAgICAgAc0CAyjxTBAfBRQEEwMSAhEBPyMJBweDAQAAZQMMABAAaBoAAAEBMJDmNVeAoHA4MkAwIDUAVlAhAAAagFeAUHA4KEAIIKgEVlAhAAAaqyKgoFCEGjAwIDYAVlAhAAAafC6QoGAaHkAwIDYAVlAhAAAaAAAAAAAAAAAAAAAAAAAAIA==' | base64 -d > /usr/lib/firmware/edid/aoc-100hz.bin
+    echo 'install_items+=" /usr/lib/firmware/edid/aoc-100hz.bin "' > /etc/dracut.conf.d/aoc-100hz.conf
+    dracut --regenerate-all --force
+    grubby --update-kernel=ALL --args=drm.edid_firmware=HDMI-A-1:edid/aoc-100hz.bin
+  when: aoc_lento
+  tags: desempenho
 
 # Duas configurações: tampa aberta (tela interna desligada) e tampa fechada (só o AOC)
 - ansible.builtin.copy:
@@ -27,6 +64,7 @@
       <monitors version="2">
       {% for internas in [interna, []] | unique %}
         <configuration>
+          <layoutmode>logical</layoutmode>
           <logicalmonitor>
             <primary>yes</primary>
             <monitor>
@@ -39,7 +77,7 @@
               <mode>
                 <width>1920</width>
                 <height>1080</height>
-                <rate>144.001</rate>
+                <rate>{{ '100.000' if aoc_lento else aoc.hz }}</rate>
               </mode>
             </monitor>
           </logicalmonitor>
@@ -59,7 +97,34 @@
   vars:
     telas: "{{ edid.stdout | from_json }}"
     interna: "{{ telas | selectattr('connector', 'match', '(eDP|LVDS|DSI)-') | list }}"
-    aoc: "{{ telas | selectattr('vendor', 'eq', 'AOC') | first | default({'connector': 'HDMI-1', 'vendor': 'AOC', 'product': '27G2G4', 'serial': '0x00000219'}) }}"
+    aoc: "{{ telas | selectattr('vendor', 'eq', 'AOC') | first | default({'connector': 'HDMI-1', 'vendor': 'AOC', 'product': '27G2G4', 'serial': '0x00000219', 'hz': '60.000'}) }}"
+  tags: desempenho
+
+# GPU Intel anterior à Broadwell (Sandy/Ivy Bridge, Haswell, Bay Trail): rc 0 = antiga
+- ansible.builtin.shell: |
+    for d in /sys/class/drm/card?/device; do
+      [ "$(cat $d/vendor)" = 0x8086 ] && grep -qE '^0x(01|04|0a|0c|0d|0f)' $d/device && exit 0
+    done
+    exit 1
+  register: gpu_antiga
+  changed_when: false
+  failed_when: false
+  tags: desempenho
+
+# O Flatpak atual só traz o driver iHD, que não atende essas GPUs, e o vídeo cai todo no processador.
+# A última edição com o i965 é a 24.08; em extension/ ele substitui o iHD para os apps, sem afrouxar o sandbox do Zen
+- ansible.builtin.shell: |
+    set -e
+    flatpak install --system --noninteractive --no-related flathub runtime/org.freedesktop.Platform.VAAPI.Intel/x86_64/24.08
+    for v in 25.08 26.08; do
+      install -Dm755 /var/lib/flatpak/runtime/org.freedesktop.Platform.VAAPI.Intel/x86_64/24.08/active/files/i965_drv_video.so \
+        /var/lib/flatpak/extension/org.freedesktop.Platform.VAAPI.Intel/x86_64/$v/i965_drv_video.so
+    done
+  args:
+    creates: /var/lib/flatpak/extension/org.freedesktop.Platform.VAAPI.Intel/x86_64/26.08/i965_drv_video.so
+  when: gpu_antiga.rc == 0
+  ignore_errors: true
+  tags: desempenho
 
 - ansible.builtin.copy:
     dest: /etc/cron.d/brilho

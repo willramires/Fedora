@@ -4,6 +4,7 @@
   loop:
     - defaults/pref
     - policies
+  tags: desempenho
  
 - ansible.builtin.copy:
     dest: /var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/{{ item.dest }}
@@ -18,7 +19,6 @@
         pref("zen.view.compact.enable-at-startup", true);
         pref("zen.tabs.show-newtab-vertical", false);
         pref("zen.view.show-newtab-button-top", false);
-        pref("layout.frame_rate", 200);
         pref("dom.webgpu.enabled", true);
         pref("identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", true);
         pref("browser.promo.syncPromo.history.signin.dismissed", true);
@@ -33,6 +33,11 @@
         pref("browser.profiles.created", true);
         pref("toolkit.profiles.storeID", "0a1b2c3d");
         pref("browser.uiCustomization.state", '{"placements":{"zen-sidebar-top-buttons":["history-panelmenu","downloads-button","ublock0_raymondhill_net-browser-action","_74145f27-f039-47ce-a470-a662b129930a_-browser-action"],"zen-sidebar-foot-buttons":["zen-workspaces-button"]},"currentVersion":28}');
+        {% if gpu_antiga.rc == 0 %}
+        // Esta GPU só decodifica H.264: sem VP9 e AV1, os sites mandam H.264 (no YouTube, até 1080p)
+        pref("media.mediasource.vp9.enabled", false);
+        pref("media.av1.enabled", false);
+        {% endif %}
  
     - dest: policies/policies.json
       content: |
@@ -70,6 +75,7 @@
             "spa-1", "user-filters"
           ]}}}}
         }}
+  tags: desempenho
  
 - become: true
   become_user: willramires
