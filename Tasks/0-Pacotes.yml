@@ -5,7 +5,7 @@
     disable_gpg_check: true
 
 - ansible.builtin.dnf:
-    name: [akmod-nvidia, ddcutil, cronie]
+    name: [ddcutil, cronie]
     
 - ansible.builtin.dnf:
     name: [
@@ -29,9 +29,3 @@
 - community.general.flatpak:
     name:
       - app.zen_browser.zen
-  environment:
-    FLATPAK_GL_DRIVERS: "nvidia-{{ lookup('pipe', 'rpm -q --qf %{VERSION} xorg-x11-drv-nvidia') | replace('.', '-') }}:default"
-
-- ansible.builtin.shell:
-    cmd: akmods --kernels "$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
-    creates: /lib/modules/*/extra/nvidia*

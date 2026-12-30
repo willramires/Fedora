@@ -1,16 +1,40 @@
+# Lê o EDID das telas conectadas: o GNOME ignora o monitors.xml inteiro se conector, fabricante, modelo ou serial de qualquer uma não bater
+- ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - |
+        import glob, json, re
+        telas = []
+        for f in sorted(glob.glob('/sys/class/drm/card*-*/edid')):
+            e = open(f, 'rb').read()
+            if len(e) < 128: continue
+            txt = {e[i+3]: e[i+5:i+18].split(b'\n')[0].split(b'\0')[0].decode('ascii', 'ignore') for i in (54, 72, 90, 108) if e[i:i+3] == bytes(3)}
+            v = e[8] << 8 | e[9]
+            telas.append({
+                'connector': re.sub(r'^card\d+-', '', f.split('/')[-2]).replace('HDMI-A', 'HDMI'),
+                'vendor': ''.join(chr(64 + (v >> n & 31)) for n in (10, 5, 0)),
+                'product': txt.get(0xFC) or '0x%04x' % int.from_bytes(e[10:12], 'little'),
+                'serial': txt.get(0xFF) or '0x%08x' % int.from_bytes(e[12:16], 'little')})
+        print(json.dumps(telas))
+  register: edid
+  changed_when: false
+
+# Duas configurações: tampa aberta (tela interna desligada) e tampa fechada (só o AOC)
 - ansible.builtin.copy:
     dest: /etc/xdg/monitors.xml
     content: |
       <monitors version="2">
+      {% for internas in [interna, []] | unique %}
         <configuration>
           <logicalmonitor>
             <primary>yes</primary>
             <monitor>
               <monitorspec>
-                <connector>HDMI-1</connector>
-                <vendor>AOC</vendor>
-                <product>27G2G4</product>
-                <serial>0x00000219</serial>
+                <connector>{{ aoc.connector }}</connector>
+                <vendor>{{ aoc.vendor }}</vendor>
+                <product>{{ aoc.product | e }}</product>
+                <serial>{{ aoc.serial | e }}</serial>
               </monitorspec>
               <mode>
                 <width>1920</width>
@@ -19,23 +43,25 @@
               </mode>
             </monitor>
           </logicalmonitor>
+      {% for t in internas %}
           <disabled>
             <monitorspec>
-              <connector>eDP-1</connector>
-              <vendor>CSW</vendor>
-              <product>MNG007QX2-1</product>
-              <serial>0x00000000</serial>
+              <connector>{{ t.connector }}</connector>
+              <vendor>{{ t.vendor }}</vendor>
+              <product>{{ t.product | e }}</product>
+              <serial>{{ t.serial | e }}</serial>
             </monitorspec>
           </disabled>
+      {% endfor %}
         </configuration>
+      {% endfor %}
       </monitors>
+  vars:
+    telas: "{{ edid.stdout | from_json }}"
+    interna: "{{ telas | selectattr('connector', 'match', '(eDP|LVDS|DSI)-') | list }}"
+    aoc: "{{ telas | selectattr('vendor', 'eq', 'AOC') | first | default({'connector': 'HDMI-1', 'vendor': 'AOC', 'product': '27G2G4', 'serial': '0x00000219'}) }}"
 
 - ansible.builtin.copy:
     dest: /etc/cron.d/brilho
     content: |
       * * * * * root h=$(date +\%H\%M); [ $h -ge 1730 -o $h -lt 0500 ] && b=0 || b=50; [ "$(cat /run/brilho 2>/dev/null)" = $b ] || { ddcutil setvcp 10 $b >/dev/null 2>&1 && echo $b > /run/brilho; }
-
-- ansible.builtin.copy:
-    dest: /etc/cron.d/radios
-    content: |
-      @reboot root nmcli radio wifi off && rfkill block bluetooth && rm /etc/cron.d/radios
